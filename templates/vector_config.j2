@@ -1,0 +1,16 @@
+[sources.test_logs]
+type = "file"
+include = ["/var/log/test/app.log"]
+read_from = "beginning"
+
+[sinks.clickhouse]
+type = "clickhouse"
+inputs = ["test_logs"]
+endpoint = "http://{{ clickhouse_host }}:8123"
+database = "logs"
+table = "vector_logs"
+compression = "gzip"
+auth.strategy = "basic"
+auth.user = "{{ clickhouse_user }}"
+auth.password = "{{ clickhouse_password }}"
+healthcheck = true

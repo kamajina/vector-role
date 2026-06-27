@@ -1,0 +1,12 @@
+[Unit]
+Description=Vector Data Pipeline
+After=network-online.target
+
+[Service]
+User={{ vector_user }}
+Group={{ vector_group }}
+ExecStart=/usr/bin/vector --config {{ vector_config_dir }}/vector.toml
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
