@@ -1,0 +1,30 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Vector binary
+      ansible.builtin.stat:
+        path: /usr/bin/vector
+      register: vector_binary
+
+    - name: Assert 1
+      ansible.builtin.assert:
+        that:
+          - vector_binary.stat.exists
+        fail_msg: "not found"
+        success_msg: "exists"
+
+    - name: Vector config file exists
+      ansible.builtin.stat:
+        path: /etc/vector/vector.toml
+      register: vector_config
+
+    - name: Assert 2
+      ansible.builtin.assert:
+        that:
+          - vector_config.stat.exists
+          - vector_config.stat.size > 0
+        fail_msg: "missing"
+        success_msg: "exists"
+

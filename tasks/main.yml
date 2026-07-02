@@ -26,11 +26,11 @@
     src: "/tmp/vector.tar.gz"
     dest: "/opt"
     remote_src: true
-    creates: "/opt/vector-{{ vector_version }}-x86_64-unknown-linux-gnu/bin/vector"
+    creates: "/opt/vector-x86_64-unknown-linux-gnu/bin/vector"
 
 - name: Create symlink
   ansible.builtin.file:
-    src: "/opt/vector-{{ vector_version }}-x86_64-unknown-linux-gnu/bin/vector"
+    src: "/opt/vector-x86_64-unknown-linux-gnu/bin/vector"
     dest: "/usr/bin/vector"
     state: link
 
@@ -46,10 +46,11 @@
     dest: "/etc/systemd/system/vector.service"
   notify: Restart vector
 
+
 - name: Start vector
-  ansible.builtin.systemd:
-    name: vector
-    state: started
-    enabled: true
-    daemon_reload: true
-# tasks file for vector-role
+  ansible.builtin.shell: |
+    /usr/bin/vector --config {{ vector_config_dir }}/vector.toml &
+  changed_when: false
+  args:
+    executable: /bin/bash
+  ignore_errors: true
