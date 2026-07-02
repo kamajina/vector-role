@@ -1,0 +1,39 @@
+---
+dependency:
+  name: galaxy
+driver:
+  name: docker
+platforms:
+  - name: instance
+    image: pycontribs/centos:7
+    pre_build_image: true
+    privileged: true
+    command: /sbin/init
+    tmpfs:
+      - /run
+      - /tmp
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:ro
+provisioner:
+  name: ansible
+  log: true
+  env:
+    ANSIBLE_HOST_KEY_CHECKING: "false"
+    ANSIBLE_FORCE_COLOR: "true"
+  inventory:
+    links:
+      group_vars: ../../group_vars/
+      host_vars: ../../host_vars/
+  playbooks:
+    create: create.yml
+    converge: converge.yml
+    destroy: destroy.yml
+verifier:
+  name: testinfra
+scenario:
+  name: tox
+  test_sequence:
+    - dependency
+    - create
+    - converge
+    - destroy
